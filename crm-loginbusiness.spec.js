@@ -40,3 +40,19 @@ test('Invalid email and valid password test', async({page})=>{
     //Assertion: User should stay on login page
     await expect(page).toHaveURL(/login/);
 });
+
+//TESTCASE: 3 VALID EMAIL AND INVALID PASSWORD
+test('Valid email and Invalid password test', async({page})=>{
+    //Open CRM Login page
+    await page.goto('https://crm.internalcreatics.com/login');
+    //Select Business
+    await page.locator('select').selectOption({label:'Torus'});
+    //Enter Invalid Email
+    await page.locator('input[name="email"]').fill('admin@admin.com');
+    //Enter Valid Password
+    await page.locator('input[name="password"]').fill('12345');
+    //Click on Login button
+    await page.locator('button[type="submit"]').click();
+    //Assertion: User should stay on login page
+    await expect(page).toHaveURL(/login/);
+});
