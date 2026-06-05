@@ -56,3 +56,115 @@ test('Valid email and Invalid password test', async({page})=>{
     //Assertion: User should stay on login page
     await expect(page).toHaveURL(/login/);
 });
+
+//TESTCASE: 4 EMPTY FIELDS
+test('test empty fields', async ({ page }) => {
+
+    // Open CRM Login page
+    await page.goto('https://crm.internalcreatics.com/login');
+
+    // Select Business dropdown
+    await page.locator('select').selectOption({ label: 'Torus' });
+
+    // Click on Login button
+    await page.locator('button[type="submit"]').click();
+
+    // Assertion: user should stay on login page
+    await expect(page).toHaveURL(/login/);
+
+    // Get Email Field
+    const emailField = page.locator('input[name="email"]');
+
+    // Verify browser validation message
+    const validationMessage = await emailField.evaluate(
+        el => el.validationMessage
+    );
+
+    expect(validationMessage).toBe('Please fill out this field.');
+});
+
+//TESTCASE: 5 PASSWORD FIELD MASKS
+test('password field masks test', async ({ page }) => {
+
+    // Open CRM Login Page
+    await page.goto('https://crm.internalcreatics.com/login');
+
+    // Password Field
+    const passwordField = page.locator('input[name="password"]');
+
+    // Enter Password
+    await passwordField.fill('123456789');
+
+    // Verify field type is password
+    await expect(passwordField).toHaveAttribute('type', 'password');
+});
+
+//TESTCASE: 6 EMAIL FIELD VALIDATION
+test('Email field validation', async ({ page }) => {
+    await page.goto('https://crm.internalcreatics.com/login');
+    await page.locator('select').selectOption({ label: 'Torus' });
+    await page.locator('input[name="password"]').fill("123456789");
+    await page.locator('button[type="submit"]').click();
+    const emailField = page.locator('input[name="email"]');
+    const validationMessage = await emailField.evaluate(el => el.validationMessage);
+    expect(validationMessage.toLowerCase()).toContain('fill out this field');
+});
+
+//TESTCASE: 7 PASSWORD FIELD VALIDATION
+test('Password field validation', async ({ page }) => {
+    await page.goto('https://crm.internalcreatics.com/login');
+    await page.locator('select').selectOption({ label: 'Torus' });
+    await page.locator('input[name="email"]').fill("admin@admin.com");
+    await page.locator('button[type="submit"]').click();
+    const passwordField = page.locator('input[name="password"]');
+    const validationMessage = await passwordField.evaluate(el => el.validationMessage);
+    expect(validationMessage.toLowerCase()).toContain('fill out this field');
+});
+
+//TESTCASE: 8 Business not selected
+test('Business not selected', async ({ page }) => {
+  await page.goto('https://crm.internalcreatics.com/login');
+
+  await page.locator('input[name="email"]').fill('admin@admin.com');
+  await page.locator('input[name="password"]').fill('123456789');
+
+  await page.locator('button[type="submit"]').click();
+
+  await expect(page).toHaveURL(/login/);
+});
+
+//TESTCASE: 9 INVALID EMAIL FORMAT
+test('Invalid email format', async ({ page }) => {
+  await page.goto('https://crm.internalcreatics.com/login');
+
+  await page.locator('select').selectOption({ label: 'Torus' });
+  await page.locator('input[name="email"]').fill('admin');
+  await page.locator('input[name="password"]').fill('123456789');
+
+  await page.locator('button[type="submit"]').click();
+
+  const emailField = page.locator('input[name="email"]');
+  const validationMessage = await emailField.evaluate(
+    el => el.validationMessage
+  );
+
+  expect(validationMessage.length).toBeGreaterThan(0);
+});
+
+//TESTCASE: 10 LOGIN BUTTON VISIBILITY
+test('Login button visibility', async({page})=>{
+    await page.goto('https://crm.internalcreatics.com/login');
+    await expect(page.locator('button[type="submit"]')).toBeVisible();
+});
+
+//TESTCASE: 11 VERIFY PASSWORD FIELD EXISTS
+test('Password field visible',async({page})=>{
+    await page.goto('https://crm.internalcreatics.com/login');
+    await expect(page.locator('input[name="password"]')).toBeVisible();
+});
+
+//TESTCASE: 12 VERIFY EMAIL FIELD EXISTS
+test('Email field visible',async({page})=>{
+    await page.goto('https://crm.internalcreatics.com/login');
+    await expect(page.locator('input[name="email"]')).toBeVisible();
+});
